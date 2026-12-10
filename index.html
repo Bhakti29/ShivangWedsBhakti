@@ -3049,12 +3049,65 @@
   }
 
   /* =====================================================================
-     LANGUAGE SWITCHER (EN / HI / GU)
+     LANGUAGE SWITCHER (EN / HI / GU) + URL ROUTE/HASH DETECTION
      ===================================================================== */
-  function setLanguage(lang) {
+  const URL_HASH_BY_LANG = {
+    en: '',
+    hi: '#hindi',
+    gu: '#gujarati'
+  };
+
+  const LANG_BY_ROUTE_TOKEN = {
+    en: 'en',
+    english: 'en',
+    hi: 'hi',
+    hindi: 'hi',
+    gu: 'gu',
+    gujarati: 'gu'
+  };
+
+  function getLanguageFromUrl() {
+    const hashToken = (window.location.hash || '')
+      .replace(/^#\/?/, '')
+      .trim()
+      .toLowerCase();
+    if (LANG_BY_ROUTE_TOKEN[hashToken]) {
+      return LANG_BY_ROUTE_TOKEN[hashToken];
+    }
+
+    const cleanPath = (window.location.pathname || '')
+      .replace(/\/index\.html$/i, '')
+      .replace(/\/+$/, '');
+    const pathToken = cleanPath ? cleanPath.split('/').pop().toLowerCase() : '';
+    if (LANG_BY_ROUTE_TOKEN[pathToken]) {
+      return LANG_BY_ROUTE_TOKEN[pathToken];
+    }
+
+    return 'en';
+  }
+
+  function syncUrlToLanguage(lang) {
+    const targetHash = URL_HASH_BY_LANG[lang] || '';
+    const baseUrl = window.location.pathname + window.location.search;
+    if (window.history && window.history.replaceState) {
+      try {
+        window.history.replaceState(null, '', baseUrl + targetHash);
+        return;
+      } catch (e) {}
+    }
+    if (targetHash || window.location.hash) {
+      window.location.hash = targetHash;
+    }
+  }
+
+  function setLanguage(lang, { syncUrl = true } = {}) {
     if (!I18N[lang]) return;
     currentLang = lang;
     document.documentElement.lang = lang;
+
+    if (syncUrl) {
+      syncUrlToLanguage(lang);
+    }
 
     document.querySelectorAll('.lang-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.lang === lang);
@@ -3076,6 +3129,13 @@
 
   document.querySelectorAll('.lang-btn').forEach(btn => {
     btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
+  });
+
+  window.addEventListener('hashchange', () => {
+    const nextLang = getLanguageFromUrl();
+    if (nextLang !== currentLang) {
+      setLanguage(nextLang, { syncUrl: false });
+    }
   });
 
   /* =====================================================================
@@ -3175,8 +3235,7 @@
   /* =====================================================================
      INIT
      ===================================================================== */
-  renderFestivities();
-  renderStory();
+  setLanguage(getLanguageFromUrl(), { syncUrl: false });
   preloadAll();
 })();
 </script>
