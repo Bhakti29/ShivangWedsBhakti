@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#6e1f2f">
 <title>Shivang &amp; Bhakti — Wedding Invitation</title>
-<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-N36TDWZ5"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-</script>
+<!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-N36TDWZ5');</script>
+<!-- End Google Tag Manager -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Noto+Serif+Devanagari:wght@400;600;700&family=Noto+Serif+Gujarati:wght@400;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
@@ -2431,6 +2432,18 @@
   }
 
   /* =====================================================================
+     ANALYTICS INTERACTION TRACKER (GTM DATALAYER)
+     ===================================================================== */
+  function trackEvent(eventName, params = {}) {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({
+      event: eventName,
+      language: currentLang,
+      ...params
+    });
+  }
+
+  /* =====================================================================
      PRELOADER (IMAGES + FONTS + AUDIO METADATA)
      ===================================================================== */
   function preloadAll() {
@@ -2503,8 +2516,10 @@
       bgMusic.pause();
       musicPlaying = false;
       musicBtn.classList.remove('playing');
+      trackEvent('toggle_music', { action: 'pause' });
     } else {
       fadeInMusic();
+      trackEvent('toggle_music', { action: 'play' });
     }
   }
 
@@ -2637,6 +2652,7 @@
   function openInvitationBook() {
     if (inviteOpened) return;
     inviteOpened = true;
+    trackEvent('open_invitation');
     bookStage.classList.add('opening');
     fadeInMusic();
     spawnFallingPetals(28);
@@ -2663,6 +2679,7 @@
 
   /* Replay Book Opening */
   document.getElementById('replayBookBtn').addEventListener('click', () => {
+    trackEvent('replay_invitation');
     window.scrollTo({ top: 0, behavior: 'instant' });
     inviteOpened = false;
     openingOverlay.classList.remove('hidden', 'zooming');
@@ -2726,6 +2743,7 @@
   }
 
   document.getElementById('scrollDownBtn').addEventListener('click', () => {
+    trackEvent('scroll_to_save_date');
     document.getElementById('saveDateSection').scrollIntoView({ behavior: 'smooth' });
   });
 
@@ -2740,6 +2758,7 @@
   function unrollScroll() {
     if (scrollUnrolled) return;
     scrollUnrolled = true;
+    trackEvent('unroll_save_the_date');
     scrollParchment.style.maxHeight = '';
     tasselCord.style.height = '22px';
     scrollWidget.classList.add('unrolled');
@@ -2808,6 +2827,7 @@
 
   /* Add to Calendar (.ics download) */
   document.getElementById('addCalendarBtn').addEventListener('click', () => {
+    trackEvent('add_to_calendar');
     const ics = [
       'BEGIN:VCALENDAR',
       'VERSION:2.0',
@@ -2953,6 +2973,11 @@
       dot.addEventListener('click', () => {
         festIndex = idx;
         updateFestCarousel();
+        trackEvent('view_festivity', {
+          function_id: FUNCTIONS_DATA[festIndex].id,
+          function_name: FUNCTIONS_DATA[festIndex].en.name,
+          method: 'dot'
+        });
       });
       festDots.appendChild(dot);
     });
@@ -2969,6 +2994,11 @@
   function stepFest(delta) {
     festIndex = (festIndex + delta + FUNCTIONS_DATA.length) % FUNCTIONS_DATA.length;
     updateFestCarousel();
+    trackEvent('view_festivity', {
+      function_id: FUNCTIONS_DATA[festIndex].id,
+      function_name: FUNCTIONS_DATA[festIndex].en.name,
+      method: delta > 0 ? 'next' : 'prev'
+    });
   }
 
   document.getElementById('festPrev').addEventListener('click', () => stepFest(-1));
@@ -3007,6 +3037,10 @@
       dot.addEventListener('click', () => {
         storyIndex = idx;
         updateStoryCarousel();
+        trackEvent('view_story_photo', {
+          photo_index: storyIndex + 1,
+          method: 'dot'
+        });
       });
       storyDots.appendChild(dot);
     });
@@ -3023,6 +3057,10 @@
   function stepStory(delta) {
     storyIndex = (storyIndex + delta + STORY_DATA.length) % STORY_DATA.length;
     updateStoryCarousel();
+    trackEvent('view_story_photo', {
+      photo_index: storyIndex + 1,
+      method: delta > 0 ? 'next' : 'prev'
+    });
   }
 
   document.getElementById('storyPrev').addEventListener('click', () => stepStory(-1));
@@ -3032,7 +3070,16 @@
   /* =====================================================================
      6. COPY ADDRESS (CLIPBOARD WITH EXECCOMMAND FALLBACK)
      ===================================================================== */
+  document.querySelectorAll('#locationSection a[href*="maps.app.goo.gl"]').forEach(link => {
+    link.addEventListener('click', () => {
+      trackEvent('open_maps', {
+        source: link.classList.contains('map-card') ? 'map_card' : 'directions_button'
+      });
+    });
+  });
+
   document.getElementById('copyAddressBtn').addEventListener('click', () => {
+    trackEvent('copy_address');
     const fullAddr = 'Tanmay Party Plot, Petlad-Dharmaj Road, Petlad, Dist: Anand, Gujarat';
     const done = () => showToast(I18N[currentLang].copiedToast);
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -3134,7 +3181,16 @@
   }
 
   document.querySelectorAll('.lang-btn').forEach(btn => {
-    btn.addEventListener('click', () => setLanguage(btn.dataset.lang));
+    btn.addEventListener('click', () => {
+      const nextLang = btn.dataset.lang;
+      if (nextLang !== currentLang) {
+        trackEvent('select_language', {
+          selected_language: nextLang,
+          previous_language: currentLang
+        });
+      }
+      setLanguage(nextLang);
+    });
   });
 
   window.addEventListener('hashchange', () => {
